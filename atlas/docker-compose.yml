@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=unsafe
+    restart: unless-stopped
+    container_name: atlas-juice-shop
+
+  # Optional: Add more vulnerable apps for testing
+  
+  # DVWA (Damn Vulnerable Web Application)
+  # dvwa:
+  #   image: vulnerables/web-dvwa:latest
+  #   ports:
+  #     - "8080:80"
+  #   restart: unless-stopped
+  #   container_name: atlas-dvwa
+  
+  # WebGoat
+  # webgoat:
+  #   image: webgoat/webgoat-8.0:latest
+  #   ports:
+  #     - "8081:8080"
+  #   restart: unless-stopped
+  #   container_name: atlas-webgoat
+
+# Usage:
+# 1. Start services:
+#    docker-compose up -d
+#
+# 2. Wait for Juice Shop to start (check with: docker-compose logs -f juice-shop)
+#
+# 3. Configure ATLAS with localhost in allowed_hosts
+#
+# 4. Run scan:
+#    atlas scan http://localhost:3000 --config atlas-config.yml
+#
+# 5. Stop services when done:
+#    docker-compose down

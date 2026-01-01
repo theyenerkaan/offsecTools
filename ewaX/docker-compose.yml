@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  # OWASP Juice Shop - vulnerable web application for authorized testing
+  juice-shop:
+    image: bkimminich/juice-shop:latest
+    container_name: ewax-juice-shop
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+    networks:
+      - ewax-test
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: Simple vulnerable app for testing
+  dvwa:
+    image: vulnerables/web-dvwa:latest
+    container_name: ewax-dvwa
+    ports:
+      - "8080:80"
+    networks:
+      - ewax-test
+    profiles:
+      - extended
+
+networks:
+  ewax-test:
+    driver: bridge
+
+# Usage:
+# Start Juice Shop only:
+#   docker-compose up -d juice-shop
+#
+# Start all test apps:
+#   docker-compose --profile extended up -d
+#
+# Stop all:
+#   docker-compose down
+#
+# View logs:
+#   docker-compose logs -f juice-shop

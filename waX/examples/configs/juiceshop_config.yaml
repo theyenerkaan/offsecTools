@@ -1,0 +1,38 @@
+# Example waX configuration for scanning OWASP Juice Shop
+
+authorization:
+  allowed_targets:
+    - localhost
+    - 127.0.0.1
+    - juiceshop  # Docker container name
+  allow_private_ips: true
+
+crawler:
+  max_depth: 4  # Juice Shop has many pages
+  max_urls: 150
+  timeout: 15
+  respect_robots_txt: false  # Juice Shop doesn't have robots.txt
+  user_agent: "waX-Scanner/0.1.0 (Security Testing)"
+
+injector:
+  test_query_params: true
+  test_form_fields: true
+  test_headers:
+    - Referer
+    - User-Agent
+
+concurrency:
+  max_concurrent_requests: 10  # Juice Shop can handle more
+  request_delay: 0.2
+  rate_limit_per_minute: 100
+
+reporting:
+  output_dir: ./reports/juiceshop
+  formats:
+    - json
+    - markdown
+  include_evidence: true
+  max_evidence_length: 1000
+
+logging:
+  level: INFO

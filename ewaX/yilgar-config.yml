@@ -1,0 +1,65 @@
+scope:
+  allowlist:
+  - http://yilgarhomelab.online
+  - http://*.yilgarhomelab.online
+  - https://yilgarhomelab.online
+  - https://*.yilgarhomelab.online
+  - https://ybb.yilgarhomelab.online
+  - https://api.yilgarhomelab.online
+  - https://palis.app
+  - https://*.palis.app
+  block_private: false
+  block_cloud_metadata: true
+  allowed_schemes:
+  - http
+  - https
+  path_restrictions: null
+auth:
+  type: none
+  username: null
+  password: null
+  token: null
+  cookies: {}
+rate:
+  requests_per_second: 2.0
+  concurrent_requests: 2
+  request_timeout: 30
+  retry_count: 2
+  backoff_factor: 1.5
+discovery:
+  crawl_depth: 2
+  max_urls: 100
+  extract_forms: true
+  extract_links: true
+  guess_params: false
+  follow_redirects: true
+  max_redirects: 5
+injection:
+  test_query_params: true
+  test_form_fields: true
+  test_json_fields: true
+  test_headers: false
+  tested_headers:
+  - User-Agent
+  - Referer
+  marker_prefix: ewax
+verification:
+  enable_dom_check: false
+  dom_timeout: 10
+reporting:
+  output_dir: reports
+  formats:
+  - json
+  - markdown
+  include_evidence: true
+  redact_sensitive: true
+  max_evidence_length: 200
+consent:
+  required: true
+  message: 'You are about to scan {target}. Ensure you have explicit written authorization.
+    Continue? (yes/no): '
+  require_typed_confirmation: true
+user_agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36
+custom_headers: {}
+log_level: INFO
+log_file: null

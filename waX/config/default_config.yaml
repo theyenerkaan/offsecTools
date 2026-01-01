@@ -1,0 +1,70 @@
+# waX Scanner Configuration
+
+# Authorization settings - CRITICAL for ethical use
+authorization:
+  # List of explicitly allowed targets (hostnames, IPs, domains)
+  allowed_targets:
+    - localhost
+    - 127.0.0.1
+    - "::1"
+    # Add your authorized targets here:
+    # - myapp.local
+    # - 192.168.1.100
+  
+  # Allow RFC1918 private IPs (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16)
+  allow_private_ips: true
+  
+  # Path to allowlist file (one domain/IP per line)
+  allowlist_file: null
+
+# Crawler configuration
+crawler:
+  max_depth: 3
+  max_urls: 100
+  timeout: 10
+  respect_robots_txt: true
+  follow_redirects: true
+  user_agent: "waX-Scanner/0.1.0 (Authorized Security Testing)"
+
+# Test injection configuration
+injector:
+  test_query_params: true
+  test_form_fields: true
+  test_headers:
+    - Referer
+    # - User-Agent  # Uncomment to test User-Agent header
+  marker_prefix: "MARKER_"
+  max_payload_length: 200
+
+# Concurrency and rate limiting
+concurrency:
+  max_concurrent_requests: 5
+  request_delay: 0.5  # seconds between requests
+  rate_limit_per_minute: 60
+
+# Analysis configuration
+analyzer:
+  detect_context: true
+  detect_escaping: true
+  min_confidence: 0.5
+
+# Headless browser verification (optional)
+verifier:
+  enabled: false
+  browser: chromium  # chromium, firefox, webkit
+  headless: true
+  timeout: 30
+
+# Reporting configuration
+reporting:
+  output_dir: ./reports
+  formats:
+    - json
+    - markdown
+  include_evidence: true
+  max_evidence_length: 500
+
+# Logging
+logging:
+  level: INFO  # DEBUG, INFO, WARNING, ERROR
+  file: null  # Set to path for file logging

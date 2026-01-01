@@ -1,0 +1,46 @@
+# Binaries
+behavscan
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary
+*.test
+
+# Output coverage
+*.out
+*.prof
+
+# Go workspace file
+go.work
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Output files
+output/*.json
+!output/.gitkeep
+
+# Target files and test data
+*targets.txt
+*_tests.txt
+palis_security_test_*.json
+
+# Reports
+*REPORT*.md
+*SUMMARY*.md
+*SCAN*.md
+
+# Test servers and exploits
+test_server.py
+*exploit_tester.py
+
+# OS
+.DS_Store
+Thumbs.db

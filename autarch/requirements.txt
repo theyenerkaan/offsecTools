@@ -1,0 +1,12 @@
+# Python Requirements
+# No external dependencies needed for core functionality
+# All modules use Python standard library
+
+# Optional: If you want colored terminal output on Windows
+# colorama>=0.4.6
+
+# Note: External tools are required but not Python packages:
+# - sqlmap (system package or pip install sqlmap)
+# - waybackurls (Go binary)
+# - gau (Go binary)
+# - hakrawler (Go binary)

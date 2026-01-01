@@ -1,0 +1,87 @@
+{
+  "target": {
+    "url": "http://localhost:3000",
+    "method": "GET",
+    "headers": {},
+    "description": null
+  },
+  "findings": [
+    {
+      "id": "EWAX-0001",
+      "url": "http://localhost:3000/rest/products/search",
+      "method": "GET",
+      "parameter_name": "q",
+      "parameter_type": "query",
+      "marker_used": "ewax_search_abc123def456",
+      "confidence": "high",
+      "evidence": [
+        {
+          "context_type": "html_text",
+          "reflection_snippet": "...Results for: ewax_search_abc123def456...",
+          "line_number": 42,
+          "column_number": 15,
+          "surrounding_code": null,
+          "sanitization": "none",
+          "notes": []
+        }
+      ],
+      "risk_score": 8.5,
+      "title": "Potential XSS in search parameter",
+      "description": "User input in the 'q' parameter is reflected in the HTML response without sanitization. The reflection occurs in a text context between HTML tags.",
+      "remediation": "Apply context-appropriate HTML entity encoding to all user input before including it in HTML output. Use template engines with auto-escaping enabled. Implement Content Security Policy (CSP) headers.",
+      "created_at": "2025-12-29T10:30:45.123456",
+      "dom_verified": false
+    },
+    {
+      "id": "EWAX-0002",
+      "url": "http://localhost:3000/api/Users",
+      "method": "POST",
+      "parameter_name": "email",
+      "parameter_type": "json",
+      "marker_used": "ewax_email_789ghi012jkl",
+      "confidence": "medium",
+      "evidence": [
+        {
+          "context_type": "json_string",
+          "reflection_snippet": '...{"error": "Invalid email: ewax_email_789ghi012jkl"}...',
+          "line_number": 1,
+          "column_number": 28,
+          "surrounding_code": null,
+          "sanitization": "unknown",
+          "notes": [
+            "Reflected in JSON error message"
+          ]
+        }
+      ],
+      "risk_score": 5.2,
+      "title": "Potential XSS in email parameter",
+      "description": "User input in the 'email' parameter is reflected in JSON response. While JSON context has lower exploitability, it may be rendered in HTML without proper encoding.",
+      "remediation": "Ensure JSON responses are served with correct Content-Type header. Apply HTML encoding if JSON data is rendered in HTML context on client side.",
+      "created_at": "2025-12-29T10:30:47.234567",
+      "dom_verified": false
+    }
+  ],
+  "total_requests": 47,
+  "total_reflections": 2,
+  "scan_duration": 12.5,
+  "started_at": "2025-12-29T10:30:32.000000",
+  "completed_at": "2025-12-29T10:30:44.500000",
+  "errors": [],
+  "config_used": {
+    "scope": {
+      "allowlist": ["http://localhost:3000"],
+      "block_private": false
+    }
+  },
+  "report_generated_at": "2025-12-29T10:31:00.000000",
+  "report_format": "ewaX-JSON-v1.0",
+  "summary": {
+    "total_findings": 2,
+    "high_confidence": 1,
+    "medium_confidence": 1,
+    "low_confidence": 0,
+    "info_only": 0,
+    "total_requests": 47,
+    "scan_duration_seconds": 12.5
+  }
+}

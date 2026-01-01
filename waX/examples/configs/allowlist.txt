@@ -1,0 +1,22 @@
+# Example allowlist file for waX scanner
+# One domain/IP per line
+# Lines starting with # are comments
+
+# Localhost (always allowed by default)
+localhost
+127.0.0.1
+::1
+
+# Local development domains
+myapp.local
+dev.example.local
+
+# Private network IPs
+192.168.1.100
+10.0.1.50
+
+# Wildcard subdomains (use carefully)
+*.dev.local
+
+# Example: Docker internal hostnames
+# host.docker.internal

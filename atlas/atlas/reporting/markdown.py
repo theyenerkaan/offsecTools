@@ -1,0 +1,150 @@
+"""Markdown report generation."""
+
+from datetime import datetime
+from pathlib import Path
+
+from atlas.core.models import ScanResult, SeverityLevel
+
+
+class MarkdownReporter:
+    """Generates human-readable Markdown reports."""
+
+    @staticmethod
+    def generate(scan_result: ScanResult, output_path: Path) -> None:
+        """
+        Generate Markdown report.
+        
+        Args:
+            scan_result: Scan result object
+            output_path: Path to write markdown file
+        """
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        
+        report = MarkdownReporter._build_report(scan_result)
+        
+        with open(output_path, "w") as f:
+            f.write(report)
+
+    @staticmethod
+    def _build_report(scan_result: ScanResult) -> str:
+        """Build markdown report content."""
+        lines = []
+        
+        # Header
+        lines.append("# ATLAS Security Scan Report")
+        lines.append("")
+        lines.append(f"**Target:** {scan_result.target}")
+        lines.append(f"**Scan Started:** {scan_result.started_at.strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        if scan_result.completed_at:
+            lines.append(f"**Scan Completed:** {scan_result.completed_at.strftime('%Y-%m-%d %H:%M:%S UTC')}")
+            duration = (scan_result.completed_at - scan_result.started_at).total_seconds()
+            lines.append(f"**Duration:** {duration:.2f} seconds")
+        lines.append(f"**Endpoints Discovered:** {scan_result.endpoints_discovered}")
+        lines.append("")
+        
+        # Executive Summary
+        lines.append("## Executive Summary")
+        lines.append("")
+        severity_counts = MarkdownReporter._count_by_severity(scan_result)
+        lines.append(f"**Total Findings:** {len(scan_result.findings)}")
+        lines.append("")
+        
+        for severity in [SeverityLevel.CRITICAL, SeverityLevel.HIGH, SeverityLevel.MEDIUM, SeverityLevel.LOW, SeverityLevel.INFO]:
+            count = severity_counts.get(severity.value, 0)
+            emoji = MarkdownReporter._severity_emoji(severity)
+            lines.append(f"- {emoji} **{severity.value.upper()}:** {count}")
+        lines.append("")
+        
+        # Findings by Severity
+        lines.append("## Findings")
+        lines.append("")
+        
+        # Group findings by severity
+        for severity in [SeverityLevel.CRITICAL, SeverityLevel.HIGH, SeverityLevel.MEDIUM, SeverityLevel.LOW, SeverityLevel.INFO]:
+            findings = [f for f in scan_result.findings if f.severity == severity]
+            if not findings:
+                continue
+            
+            emoji = MarkdownReporter._severity_emoji(severity)
+            lines.append(f"### {emoji} {severity.value.upper()} Severity")
+            lines.append("")
+            
+            for idx, finding in enumerate(findings, 1):
+                lines.append(f"#### {idx}. {finding.title}")
+                lines.append("")
+                lines.append(f"**Severity:** {finding.severity.value.upper()}")
+                lines.append(f"**Confidence:** {finding.confidence.value.upper()}")
+                lines.append(f"**Endpoint:** `{finding.endpoint}`")
+                if finding.parameter:
+                    lines.append(f"**Parameter:** `{finding.parameter}`")
+                lines.append("")
+                
+                lines.append("**Description:**")
+                lines.append("")
+                lines.append(finding.description)
+                lines.append("")
+                
+                if finding.evidence:
+                    lines.append("**Evidence:**")
+                    lines.append("")
+                    for evidence in finding.evidence:
+                        lines.append(f"- **Type:** {evidence.type}")
+                        if evidence.context:
+                            lines.append(f"  - **Context:** {evidence.context}")
+                        lines.append(f"  - **Snippet:**")
+                        lines.append(f"    ```")
+                        lines.append(f"    {evidence.snippet}")
+                        lines.append(f"    ```")
+                    lines.append("")
+                
+                if finding.remediation:
+                    lines.append("**Remediation:**")
+                    lines.append("")
+                    lines.append(finding.remediation)
+                    lines.append("")
+                
+                if finding.references:
+                    lines.append("**References:**")
+                    lines.append("")
+                    for ref in finding.references:
+                        lines.append(f"- {ref}")
+                    lines.append("")
+                
+                lines.append("---")
+                lines.append("")
+        
+        # Footer
+        lines.append("## Disclaimer")
+        lines.append("")
+        lines.append(
+            "This report was generated by ATLAS (Attack Surface Mapper). "
+            "All findings should be manually verified before remediation. "
+            "ATLAS performs evidence-based detection and does not exploit vulnerabilities."
+        )
+        lines.append("")
+        lines.append("---")
+        lines.append("")
+        lines.append("*Generated by ATLAS Security Scanner*")
+        
+        return "\n".join(lines)
+
+    @staticmethod
+    def _count_by_severity(scan_result: ScanResult) -> dict[str, int]:
+        """Count findings by severity."""
+        counts = {}
+        for finding in scan_result.findings:
+            severity = finding.severity.value
+            counts[severity] = counts.get(severity, 0) + 1
+        return counts
+
+    @staticmethod
+    def _severity_emoji(severity: SeverityLevel) -> str:
+        """Get emoji for severity level."""
+        emojis = {
+            SeverityLevel.CRITICAL: "🔴",
+            SeverityLevel.HIGH: "🟠",
+            SeverityLevel.MEDIUM: "🟡",
+            SeverityLevel.LOW: "🔵",
+            SeverityLevel.INFO: "⚪",
+        }
+        return emojis.get(severity, "⚫")

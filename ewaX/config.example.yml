@@ -1,0 +1,175 @@
+# ewaX Configuration File
+#
+# This configuration file controls all aspects of the XSS discovery scan.
+# Edit this file carefully before running any scans.
+
+# ============================================================================
+# SCOPE CONFIGURATION - CRITICAL SAFETY SETTING
+# ============================================================================
+# The allowlist defines which targets are authorized for scanning.
+# Scanning will FAIL if target is not in this list.
+
+scope:
+  # Allowlist of authorized targets (REQUIRED - cannot be empty)
+  allowlist:
+    - "http://localhost:3000"           # Local test instance
+    - "https://testapp.example.com"     # Authorized test domain
+    # - "http://*.example.com"          # Wildcard subdomain
+    # - "http://192.168.1.100"          # Specific IP (if block_private=false)
+    # - "192.168.1.0/24"                # CIDR notation
+  
+  # Block private/internal IPs even if in allowlist (RFC1918)
+  block_private: true
+  
+  # Block cloud metadata endpoints (169.254.169.254, etc.)
+  block_cloud_metadata: true
+  
+  # Allowed URL schemes
+  allowed_schemes:
+    - "http"
+    - "https"
+  
+  # Optional: Restrict to specific paths
+  # path_restrictions:
+  #   - "/app/"
+  #   - "/api/"
+
+# ============================================================================
+# AUTHENTICATION
+# ============================================================================
+# Configure authentication if target requires it
+
+auth:
+  type: "none"  # Options: none, basic, bearer, cookie
+  
+  # Basic authentication
+  # username: "testuser"
+  # password: "testpass"
+  
+  # Bearer token
+  # token: "your-api-token"
+  
+  # Cookies
+  # cookies:
+  #   session: "abc123"
+  #   auth: "xyz789"
+
+# ============================================================================
+# RATE LIMITING & CONCURRENCY
+# ============================================================================
+# Conservative defaults to avoid overwhelming targets
+
+rate:
+  requests_per_second: 5.0
+  concurrent_requests: 3
+  request_timeout: 30  # seconds
+  retry_count: 2
+  backoff_factor: 1.5
+
+# ============================================================================
+# DISCOVERY CONFIGURATION
+# ============================================================================
+# How the tool discovers inputs to test
+
+discovery:
+  crawl_depth: 2          # How deep to follow links
+  max_urls: 100           # Maximum URLs to discover
+  extract_forms: true     # Extract forms from HTML
+  extract_links: true     # Follow links during crawl
+  guess_params: false     # Guess common parameters (OFF by default)
+  follow_redirects: true
+  max_redirects: 5
+
+# ============================================================================
+# INJECTION CONFIGURATION
+# ============================================================================
+# What types of inputs to test with benign markers
+
+injection:
+  test_query_params: true       # GET parameters
+  test_form_fields: true        # Form inputs
+  test_json_fields: true        # JSON body fields
+  test_headers: false           # HTTP headers (more invasive, OFF by default)
+  
+  # Headers to test if test_headers=true
+  tested_headers:
+    - "User-Agent"
+    - "Referer"
+  
+  # Marker prefix (customize if needed)
+  marker_prefix: "ewax"
+
+# ============================================================================
+# VERIFICATION
+# ============================================================================
+# Optional DOM verification using headless browser
+
+verification:
+  enable_dom_check: false  # Requires Playwright
+  dom_timeout: 10          # seconds
+
+# ============================================================================
+# REPORTING
+# ============================================================================
+# Output configuration
+
+reporting:
+  output_dir: "./reports"
+  formats:
+    - "json"
+    - "markdown"
+  include_evidence: true
+  redact_sensitive: true
+  max_evidence_length: 200
+
+# ============================================================================
+# CONSENT & SAFETY
+# ============================================================================
+# Explicit consent requirements
+
+consent:
+  required: true  # Must confirm before each scan
+  message: "You are about to scan {target}. Ensure you have explicit written authorization. Continue? (yes/no): "
+  require_typed_confirmation: true  # Must type "yes"
+
+# ============================================================================
+# GLOBAL SETTINGS
+# ============================================================================
+
+# User-Agent string
+user_agent: "ewaX/1.0 (Authorized Security Scanner)"
+
+# Custom headers to include in all requests
+custom_headers: {}
+  # X-Custom-Header: "value"
+
+# Logging
+log_level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+# log_file: "./logs/ewax.log"
+
+# ============================================================================
+# USAGE EXAMPLES
+# ============================================================================
+#
+# 1. Generate this config:
+#    ewax init-config --output config.yml
+#
+# 2. Edit the allowlist section above
+#
+# 3. Run a scan:
+#    ewax scan --config config.yml --url http://localhost:3000
+#
+# 4. Generate report:
+#    ewax report --input results.json --format markdown --output report.md
+#
+# ============================================================================
+# IMPORTANT REMINDERS
+# ============================================================================
+#
+# ⚠️  ALWAYS obtain explicit written authorization before scanning
+# ⚠️  Never scan production systems without approval
+# ⚠️  Respect rate limits and avoid DoS conditions
+# ⚠️  Review findings manually before reporting
+# ⚠️  This tool does NOT guarantee finding all vulnerabilities
+#
+# ============================================================================

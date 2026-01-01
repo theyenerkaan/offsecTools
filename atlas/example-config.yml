@@ -1,0 +1,65 @@
+# Example ATLAS Configuration File
+# Edit this file to configure your authorized security scan
+
+# Scope Configuration - MANDATORY FOR AUTHORIZATION
+scope:
+  # Explicitly allowed target hostnames/domains
+  # The scan will REFUSE to run if target is not in this list or allowed networks
+  allowed_hosts:
+    - "localhost"
+    - "127.0.0.1"
+    # Add your authorized targets here:
+    # - "mytestapp.local"
+    # - "staging.mycompany.com"
+  
+  # Allowed network ranges (RFC1918 private networks by default)
+  allowed_networks:
+    - "127.0.0.0/8"      # Loopback
+    - "10.0.0.0/8"       # Private Class A
+    - "172.16.0.0/12"    # Private Class B
+    - "192.168.0.0/16"   # Private Class C
+  
+  # Block private IPs even if in allowed_hosts (extra safety)
+  block_private: false
+
+# Rate Limiting - Prevent overwhelming targets
+rate_limit:
+  requests_per_second: 10.0   # Max requests per second
+  max_concurrent: 10          # Max concurrent connections
+  timeout_seconds: 30.0       # Request timeout
+  max_retries: 3              # Retry failed requests
+
+# Crawler Configuration
+crawler:
+  max_depth: 3                # Maximum crawl depth from start URL
+  max_pages: 500              # Maximum pages to crawl
+  follow_redirects: true      # Follow HTTP redirects
+  respect_robots_txt: true    # Respect robots.txt (recommended)
+  user_agent: "ATLAS/0.1.0 (Security Research Tool)"
+
+# Mutation Testing Configuration
+mutation:
+  marker_prefix: "ATLASMARKER"         # Prefix for marker tokens
+  max_mutations_per_param: 5           # Max test cases per parameter
+  test_methods:
+    - "GET"
+    - "POST"
+
+# Analysis Configuration
+analysis:
+  check_reflection: true      # Test for parameter reflection
+  check_headers: true         # Analyze security headers
+  check_cors: true           # Check CORS configuration
+  check_exposure: true       # Detect information exposure
+  check_cookies: true        # Analyze cookie flags
+  min_confidence: "low"      # Minimum confidence level to report
+
+# Reporting Configuration
+reporting:
+  output_dir: "./reports"    # Output directory for reports
+  formats:
+    - "json"                 # Machine-readable JSON
+    - "markdown"             # Human-readable Markdown
+    # - "sarif"              # SARIF for IDE integration
+  redact_secrets: true       # Redact potential secrets in evidence
+  max_evidence_length: 200   # Maximum evidence snippet length

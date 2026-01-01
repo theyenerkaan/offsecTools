@@ -1,0 +1,32 @@
+# waX Configuration for yilgarhomelab.online
+# ONLY USE IF YOU OWN THIS DOMAIN AND HAVE AUTHORIZATION
+
+authorization:
+  allowed_targets:
+    - localhost
+    - 127.0.0.1
+    - yilgarhomelab.online
+  allow_private_ips: true
+
+crawler:
+  max_depth: 3
+  max_urls: 100
+  timeout: 15
+  respect_robots_txt: true
+
+injector:
+  test_query_params: true
+  test_form_fields: true
+  test_headers:
+    - Referer
+
+concurrency:
+  max_concurrent_requests: 5
+  request_delay: 0.5
+  rate_limit_per_minute: 60
+
+reporting:
+  output_dir: ./reports/yilgarhomelab
+  formats:
+    - json
+    - markdown

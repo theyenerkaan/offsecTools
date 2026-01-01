@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # OWASP Juice Shop - Vulnerable web application for testing
+  juiceshop:
+    image: bkimminich/juice-shop:latest
+    container_name: wax-juiceshop
+    ports:
+      - "3000:3000"
+    networks:
+      - wax-network
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # DVWA - Damn Vulnerable Web Application
+  dvwa:
+    image: vulnerables/web-dvwa:latest
+    container_name: wax-dvwa
+    ports:
+      - "8080:80"
+    networks:
+      - wax-network
+    environment:
+      - MYSQL_ROOT_PASSWORD=dvwa
+      - MYSQL_DATABASE=dvwa
+      - MYSQL_USER=dvwa
+      - MYSQL_PASSWORD=p@ssw0rd
+
+  # waX Scanner
+  scanner:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: wax-scanner
+    volumes:
+      - ../reports:/app/reports
+      - ../config:/app/config
+    networks:
+      - wax-network
+    depends_on:
+      juiceshop:
+        condition: service_healthy
+    command: scan http://juiceshop:3000 -d 3 -o /app/reports
+    environment:
+      - PYTHONUNBUFFERED=1
+
+networks:
+  wax-network:
+    driver: bridge
+
+volumes:
+  reports:

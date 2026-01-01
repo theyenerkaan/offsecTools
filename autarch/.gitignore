@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# Results and logs
+results/
+*_results/
+test_results/
+quickstart_results/
+full_test_results/
+*.log
+sqlmap_logs/
+
+# Test URLs and targets
+**/filtered_urls.txt
+**/vulnerable_urls.txt
+**/test_urls.txt
+*_attack/filtered_urls.txt
+*_autonomous/filtered_urls.txt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# SQLMap session files
+.sqlmap/
+~/.sqlmap/
+
+# Test environment
+test_environment/.env
+test_environment/db/
+
+# Docker
+docker-compose.override.yml
+.dockerignore
+
+# OS
+Thumbs.db
+.Spotlight-V100
+.Trashes

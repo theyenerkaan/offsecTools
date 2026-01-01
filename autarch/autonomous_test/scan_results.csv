@@ -1,0 +1,2 @@
+URL,Vulnerable,Injection Points,DBMS,Error,Exit Code
+http://localhost:8081/user.php?id=1,YES,,SQLite,,0
